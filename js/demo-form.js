@@ -1,4 +1,4 @@
-/* Service Momentum "Book a demo" form.
+/* Service Momentum "Book a call" form.
  * Self-contained, no dependencies, no tracking, no analytics.
  * Submission goes ONLY to window.TNR_CONFIG.formEndpoint (js/site-config.js).
  * If that is empty, the form never fakes success: it says it is not connected.
@@ -13,7 +13,7 @@
   var cfg = window.TNR_CONFIG || {};
   var HONEYPOT = "_gotcha";
   var REQUEST_TIMEOUT_MS = 20000;
-  var SUBMIT_IDLE_LABEL = "Get my demo";
+  var SUBMIT_IDLE_LABEL = "Book a 15-minute call";
 
   var submitBtn = document.getElementById("demo-submit");
   var status = document.getElementById("form-status");
@@ -107,7 +107,7 @@
     business_name: "Please add your business name.",
     email: "Please add an email we can reply to.",
     trade: "Please choose what you do.",
-    contact_consent: "Please tick the box so we can contact you about your demo."
+    contact_consent: "Please tick the box so we can contact you about your call."
   };
 
   function validate() {
@@ -173,7 +173,7 @@
         "info",
         "Thanks. This form is not connected to a submission service yet, so nothing was sent. Please email " +
           supportEmail() +
-          " and we’ll set up your demo."
+          " and we’ll set up your call."
       );
       return;
     }

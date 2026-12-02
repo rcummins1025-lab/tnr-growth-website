@@ -1,27 +1,27 @@
 # Service Momentum — website
 
-Marketing website for **Service Momentum**, a done-for-you agency that installs
-and runs the Command Center for home-service businesses with repeat customers
-(HVAC, mini-split, heating, plumbing and similar; owner-run shops with 1 to 5
-trucks). Service Momentum is operated by **T&R Growth LLC**, which is named only
+Marketing website for **Service Momentum**. Since December 2026 the site leads
+with websites for home-service companies (site, Google profile and reviews
+working together, plus instant lead alerts by text). The full Service Momentum
+system is offered as an upgrade. Service Momentum is operated by **T&R Growth LLC**, which is named only
 on the legal pages, in the A2P SMS consent wording, and as `legalName` in the JSON-LD.
 
 - **Domain:** https://servicemomentumsystems.com (`CNAME` = `servicemomentumsystems.com`). tnrgrowthagency.com forwards here.
 - **Email:** hello@tnrgrowthagency.com
-- **Headline:** _Your past customers are calling someone else._
+- **Headline:** _Get found on Google, Maps and AI. Turn searches into calls._
 
 ## Stack
 
 Plain static **HTML + CSS** with two small scripts, deployed as-is from the repo
-root via **GitHub Pages**. No framework, no build step, no web fonts, no
-analytics, no cookies. The `package.json` scripts are dev tooling only.
+root via **GitHub Pages**. No framework, no build step, no third-party fonts
+(Inter is self-hosted in `fonts/`, SIL OFL), no analytics, no cookies. The `package.json` scripts are dev tooling only.
 
 ## Structure
 
 | Path | Purpose |
 | --- | --- |
-| `index.html` | Home page: hero (Today mock-up + video loop), problem (ad stills), between jobs, leads, customer book and money, done for you, video, FAQ, Book a demo form |
-| `contact.html` | Book a demo page (same form; old links and `?source=` links keep working) |
+| `index.html` | Home page: hero (search mock-up where Your Business rises to the top), problem, what we do, proof (partner screenshot), lead alerts, pricing, how it works, Book a 15-minute call form |
+| `contact.html` | Book a call page (same form; old links and `?source=` links keep working) |
 | `privacy.html` / `terms.html` / `sms-consent.html` | Legal pages. A2P SMS wording preserved |
 | `styles.css` | All styles. Every colour is a `--sm-*` token in the `:root` block at the top |
 | `js/site-config.js` | **One place** to set the form `formEndpoint` / `formEndpointMode` |
@@ -57,7 +57,7 @@ npm run validate
 Covers structure, links, JSON-LD, the brand (SM logo, ads palette, no TNR
 branding outside the legal operator lines), honest copy (prices only in the Pricing section, no guarantees or ROI, no call tracking, no
 "small", no invented stats outside the mock-ups, every mock-up filled in and
-noted "Example data", no client names), the demo
+noted "Example", the partner named only in Proof), the request
 form's safeguards and A2P consent wording, video size budgets and autoplay
 rules, colour contrast, and the GitHub Pages surface. Exits non-zero on failure.
 

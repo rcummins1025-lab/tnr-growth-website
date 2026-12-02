@@ -68,12 +68,10 @@ orange `#D9653B`, canvas `#F4F0E6`) and the earlier navy/gold palette.
 
 ## Type
 
-System UI stack: SF Pro on Apple devices (what the ads use), then Segoe UI /
-Roboto. No web-font download (the privacy policy says only the host sees
-visitors' IPs, so fonts are not loaded from Google). Headlines are 900 weight
-with tight tracking; one or two words per headline go blue, like the ads. A
-self-hosted condensed face (for example Barlow Condensed, SIL OFL) would push
-the trade feel further; it needs the font files added to the repo.
+Inter, self-hosted from `fonts/` (SIL OFL), then the system UI stack. Nothing
+is loaded from Google (the privacy policy says only the host sees visitors'
+IPs). Headlines are 900 weight with tight tracking; one or two words per
+headline go blue, like the ads.
 
 ## Copy rules
 
@@ -86,9 +84,10 @@ the trade feel further; it needs the font files added to the repo.
   mock-ups.
 - Mock-ups are never blank: no dashes, no "Sample" labels, no empty states.
   Fill every screen with made-up names and realistic numbers so it looks like
-  a busy shop, and put a small "Example data" note at the bottom of each one.
+  a busy shop, and put a small "Example" note at the bottom of each one.
   The validator checks all of this.
-- No client names, quotes or numbers until the owner approves them in writing.
-  The case-study section stays off the page until then.
-- Don't promise automatic texting of a client's customers. The owner reviews
-  the drafted text and taps send.
+- The owner approved naming one partner, Gavin's Mini-Split Cleaning, in the
+  Proof section only, with a screenshot of their live site. No quotes, stats or
+  numbers about them. Any other client name still needs written approval.
+- An automatic text back to the customer is only part of the Instant Response
+  plan. Don't promise it anywhere else.

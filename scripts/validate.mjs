@@ -31,9 +31,11 @@ try {
 const LEGAL_PAGES = ["privacy.html", "terms.html", "sms-consent.html"];
 const MARKETING_PAGES = htmlFiles.filter((f) => !LEGAL_PAGES.includes(f));
 
-// Split so the protected customer's name is never stored verbatim in this
-// repository, including in the validator that checks for it.
+// Split so the partner's name is never stored verbatim in this validator.
+// Since December 2026 the owner has approved naming this partner, and only in
+// the home page's Proof section. Everywhere else the name stays out.
 const PILOT_NAME = ["G", "avin"].join("");
+const PROOF_SECTION = /<section[^>]*id="proof"[\s\S]*?<\/section>/;
 
 let fails = 0;
 let checks = 0;
@@ -282,29 +284,30 @@ for (const f of MARKETING_PAGES) {
     : ok(`${f}: no rating markup`);
 }
 for (const f of [...htmlFiles, "js/demo-form.js", "js/site.js", "styles.css", "brand.config.json"]) {
-  new RegExp("\\b" + PILOT_NAME + "\\b", "i").test(read(f))
-    ? fail(`${f}: names the pilot client. No client names until approved in writing.`)
-    : ok(`${f}: no pilot client name`);
+  const t = f === "index.html" ? read(f).replace(PROOF_SECTION, " ") : read(f);
+  new RegExp("\\b" + PILOT_NAME + "\\b", "i").test(t)
+    ? fail(`${f}: names the partner outside the approved Proof section.`)
+    : ok(`${f}: partner named only where approved`);
 }
-// Fake product data lives only between example markers. Every mock app
-// surface is filled in (no dashes, no "Sample", no empty states) and carries a
-// small "Example data" note.
+// Fake product data lives only between example markers. Every mock surface is
+// filled in (no dashes, no "Sample", no empty states), and every example block
+// carries a small "Example" note.
 const exampleBlocks = [...idx.matchAll(/<!-- example:start -->([\s\S]*?)<!-- example:end -->/g)].map((m) => m[1]);
 const appCount = (idx.match(/class="app[ "]/g) || []).length;
 const fencedApps = exampleBlocks.reduce((n, b) => n + (b.match(/class="app[ "]/g) || []).length, 0);
 appCount > 0 && appCount === fencedApps
   ? ok(`index: all ${appCount} product mock-ups sit inside example:start / example:end`)
   : fail(`index: ${appCount} mock-up(s) but ${fencedApps} inside example markers`);
-const notes = exampleBlocks.reduce((n, b) => n + (b.match(/class="ex-note"[^>]*>Example data</g) || []).length, 0);
-notes === appCount
-  ? ok(`index: every mock-up carries an "Example data" note (${notes})`)
-  : fail(`index: ${appCount} mock-up(s) but ${notes} "Example data" note(s)`);
+const unlabelled = exampleBlocks.filter((b) => (b.match(/class="ex-note"[^>]*>Example</g) || []).length !== 1).length;
+exampleBlocks.length > 0 && unlabelled === 0
+  ? ok(`index: every example block carries one "Example" note (${exampleBlocks.length})`)
+  : fail(`index: ${unlabelled} of ${exampleBlocks.length} example block(s) lack exactly one "Example" note`);
 const exampleText = plainText(exampleBlocks.join(" "));
 /—|&mdash;|–\s|\bN\/A\b|\bTBD\b|lorem/i.test(exampleBlocks.join(" ") + exampleText)
   ? fail("index: a mock-up shows a dash or placeholder instead of a value")
   : ok("index: mock-ups show real-looking values, no dashes or placeholders");
 /\bsample\b/i.test(plainText(idx))
-  ? fail('index: the word "Sample" is on the page. Use the "Example data" note instead.')
+  ? fail('index: the word "Sample" is on the page. Use the "Example" note instead.')
   : ok('index: no "Sample" labels on the page');
 const outsideExamples = plainText(
   idx.replace(/<!-- example:start -->[\s\S]*?<!-- example:end -->/g, " ").replace(PRICING_FENCE, " ")
@@ -318,21 +321,25 @@ const invented = [
 invented.length === 0
   ? ok("index: no figures, ratings or dollar amounts outside the example mock-ups")
   : fail(`index: contains ${invented.map(([, n]) => n).join(", ")} outside the example mock-ups`);
-!/id="proof"/.test(idx)
-  ? ok("index: no case-study placeholder on the page (added only with written approval)")
-  : fail("index: a case-study section is on the page; it needs the owner's written OK and real content");
+// Proof: the approved partner line and a real screenshot, nothing invented.
+const proof = (idx.match(PROOF_SECTION) || [""])[0];
+const proofImg = (proof.match(/<img src="([^"]+)"/) || [])[1];
+/Service Momentum is partnered with/.test(plainText(proof)) && proofImg && existsSync(join(root, proofImg))
+  ? ok("index: Proof states the partnership and shows a real screenshot")
+  : fail("index: Proof must state the approved partnership line and show a screenshot that exists");
+/<blockquote/.test(proof) || /\d/.test(plainText(proof))
+  ? fail("index: Proof carries quotes or figures; it shows the partner's site and nothing invented")
+  : ok("index: Proof carries no quotes, stats or figures of our own");
 
 console.log("\n== Homepage: the sections, in order ==");
 const SECTIONS = [
   ['class="hero"', "Hero"],
   ['id="problem"', "The problem"],
-  ['id="between-jobs"', "How it works between jobs"],
-  ['id="leads"', "Leads"],
-  ['id="book-money"', "Customer book and money"],
-  ['id="done-for-you"', "Done for you"],
+  ['id="what-we-do"', "What we do"],
+  ['id="proof"', "Proof"],
+  ['id="lead-alerts"', "Lead alerts"],
   ['id="pricing"', "Pricing"],
-  ['id="video"', "Video"],
-  ['id="faq"', "FAQ"],
+  ['id="how"', "How it works"],
   ['id="book"', "Final call to action"]
 ];
 const order = SECTIONS.map(([sel]) => idx.indexOf(sel));
@@ -342,21 +349,26 @@ order.every((v) => v >= 0)
 order.every((v, i) => i === 0 || v > order[i - 1])
   ? ok("index: sections appear in the agreed order")
   : fail("index: sections are out of order");
-plainText((idx.match(/<h1\b[\s\S]*?<\/h1>/) || [""])[0]) === "Your past customers are calling someone else."
-  ? ok('index: hero headline is "Your past customers are calling someone else."')
+const HEADLINE = "Get found on Google, Maps and AI. Turn searches into calls.";
+plainText((idx.match(/<h1\b[\s\S]*?<\/h1>/) || [""])[0]) === HEADLINE
+  ? ok(`index: hero headline is "${HEADLINE}"`)
   : fail("index: the approved hero headline changed");
-/Want to see who'?s due in your book right now\?/.test(plainText((idx.match(/<section[^>]*id="book"[\s\S]*?<\/section>/) || [""])[0]))
-  ? ok("index: final CTA asks the approved question")
-  : fail("index: final CTA question changed");
-["Is this a CRM?", "Do I have to learn software?", "What do you need from me?", "How long until it's live?"].every((q) =>
-  faqHtmlQs.includes(q)
-)
-  ? ok("index: the four agreed FAQ questions are present")
-  : fail("index: an agreed FAQ question is missing");
-const bookCtas = [...idx.matchAll(/<a class="btn btn-primary[^"]*" href="([^"]+)">Book a demo<\/a>/g)];
+/Book a 15-minute call\./.test(plainText((idx.match(/<section[^>]*id="book"[\s\S]*?<\/section>/) || [""])[0]))
+  ? ok('index: final CTA is "Book a 15-minute call."')
+  : fail("index: final CTA heading changed");
+const bookCtas = [...idx.matchAll(/<a class="btn btn-primary[^"]*" href="([^"]+)">Get your free homepage preview<\/a>/g)];
 bookCtas.length >= 2 && bookCtas.every((m) => /#book$/.test(m[1]))
-  ? ok(`index: ${bookCtas.length} "Book a demo" buttons, all to the form`)
-  : fail("index: Book a demo buttons missing or not pointing at #book");
+  ? ok(`index: ${bookCtas.length} "Get your free homepage preview" buttons, all to the form`)
+  : fail("index: free homepage preview buttons missing or not pointing at #book");
+// No em or en dashes anywhere a visitor can read, including titles, meta and alt text.
+const DASH = /\u2014|\u2013|&mdash;|&ndash;|&#821[12];/;
+for (const f of MARKETING_PAGES) {
+  const h = read(f);
+  const attrs = [...h.matchAll(/(?:alt|aria-label|content|title)="([^"]*)"/g)].map((m) => m[1]).join(" ");
+  DASH.test(plainText(h) + " " + (h.match(/<title>[^<]*/) || [""])[0] + " " + attrs)
+    ? fail(`${f}: an em or en dash in visible copy`)
+    : ok(`${f}: no em or en dashes in visible copy`);
+}
 
 console.log("\n== Video: budgets, posters, autoplay rules ==");
 const MEDIA_BUDGET = { "media/hero-loop.mp4": 1.5e6, "media/vsl.mp4": 5e6 };
@@ -387,9 +399,12 @@ for (const f of htmlFiles) {
     }
   }
 }
-/id="hero-video-toggle"/.test(idx) && /aria-pressed/.test(idx)
-  ? ok("index: hero loop has a pause/play control")
+!/id="hero-video"/.test(idx) || (/id="hero-video-toggle"/.test(idx) && /aria-pressed/.test(idx))
+  ? ok("index: any hero loop has a pause/play control")
   : fail("index: the autoplaying hero loop needs a pause control");
+/@media \(prefers-reduced-motion: no-preference\)\s*\{\s*\.serp-you \{ animation/.test(read("styles.css"))
+  ? ok("styles: the hero search animation runs only when motion is welcome")
+  : fail("styles: the hero search animation must sit inside prefers-reduced-motion: no-preference");
 /prefers-reduced-motion/.test(read("js/site.js")) && /removeAttribute\("autoplay"\)/.test(read("js/site.js"))
   ? ok("site.js: reduced motion stops the hero loop")
   : fail("site.js: reduced motion must stop the hero loop");
